@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>REALITY GLITCH: BEYOND THE RULES</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap');
+:root{--cyan:#5af6ff;--violet:#a78bfa;--pink:#ff4fbd;--ink:#050816}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030611;color:#e9faff;font-family:Rajdhani,Arial,sans-serif}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#game{position:relative;width:100%;height:100%;background:radial-gradient(ellipse at 50% 35%,#101d3c 0%,#060b1b 48%,#02040c 100%)}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(120deg,rgba(2,5,17,.82),rgba(7,12,32,.55));backdrop-filter:blur(7px);z-index:5}
+.panel{width:min(720px,92vw);max-height:90vh;overflow:auto;padding:clamp(22px,5vw,48px);border:1px solid rgba(90,246,255,.35);background:linear-gradient(145deg,rgba(9,20,44,.94),rgba(8,8,28,.94));box-shadow:0 0 60px #26dfff22,inset 0 0 45px #5af6ff08;clip-path:polygon(0 18px,18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+.kicker{font:600 11px Orbitron;letter-spacing:4px;color:var(--cyan);text-transform:uppercase}
+h1{font:800 clamp(30px,6vw,60px)/.98 Orbitron;margin:14px 0 8px;letter-spacing:-2px;text-shadow:0 0 24px #56efff88}
+h1 span{color:var(--pink)}h2{font:700 25px Orbitron;margin:12px 0;color:#f4fbff}
+p{font-size:18px;line-height:1.35;color:#aebedb;margin:12px 0 22px}
+button{font:700 14px Orbitron;letter-spacing:1px;color:#03101a;background:linear-gradient(100deg,var(--cyan),#9cfaff);border:0;padding:14px 22px;cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));transition:.2s}
+button:hover{filter:brightness(1.2);transform:translateY(-2px);box-shadow:0 0 25px #5af6ff66}button.secondary{background:transparent;color:var(--cyan);border:1px solid #5af6ff88;clip-path:none}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:20px 0}
+.level{padding:14px;border:1px solid #405b7c;background:#101b34;color:#dffcff;text-align:left;clip-path:none}
+.level small{display:block;color:#91a9c9;margin-top:7px;font:12px Rajdhani}
+.level:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+#hud{position:absolute;inset:0;pointer-events:none;z-index:2;padding:18px 22px;display:none}
+.hudtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.hudbox{background:#071326b8;border:1px solid #5af6ff55;padding:9px 13px;backdrop-filter:blur(8px);box-shadow:0 0 20px #00d9ff12}
+.hudtitle{font:600 11px Orbitron;letter-spacing:2px;color:var(--cyan)}
+#objective{font-size:17px;font-weight:700;margin-top:4px}
+#stats{text-align:right;font:12px Orbitron;line-height:1.9;color:#d4e8ff}
+#abilitybar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
+.ability{min-width:94px;text-align:center;background:#071326dd;border:1px solid #49617c;padding:8px 10px;color:#e8faff;font:600 10px Orbitron;letter-spacing:.5px}
+.ability b{display:block;font-size:11px;color:var(--cyan);margin-bottom:4px}.ability em{display:block;height:3px;background:#1e3551;margin-top:7px}.ability em i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--cyan));width:100%}
+#hint{position:absolute;bottom:82px;left:50%;transform:translateX(-50%);font-size:14px;color:#b9d8ef;text-shadow:0 2px 8px #000;text-align:center;white-space:nowrap}
+#toast{position:absolute;top:24%;left:50%;transform:translate(-50%,-10px);font:600 14px Orbitron;letter-spacing:2px;color:var(--cyan);opacity:0;transition:.3s;text-shadow:0 0 18px var(--cyan);pointer-events:none}
+#mobile{display:none;position:absolute;inset:auto 15px 100px;justify-content:space-between;pointer-events:none;z-index:3}
+.pad{display:grid;grid-template-columns:repeat(3,46px);gap:5px;pointer-events:auto}.pad button,.jump button{padding:10px 0;background:#0b1b31cc;color:#c8faff;border:1px solid #5af6ff66;clip-path:none;touch-action:none}
+.jump{display:flex;align-items:end;pointer-events:auto}.jump button{width:68px;height:54px}
+#pauseBtn{pointer-events:auto;position:absolute;right:22px;top:90px;padding:8px 12px}
+@media(max-width:700px){#hud{padding:10px}.hudbox{padding:7px 9px}#stats{font-size:10px}#abilitybar{bottom:8px;gap:4px}.ability{min-width:68px;padding:7px 4px;font-size:8px}#hint{bottom:63px;font-size:12px}#mobile{display:flex;bottom:78px}.pad{grid-template-columns:repeat(3,40px)}.pad button{font-size:12px}#pauseBtn{top:72px;right:10px}}
+</style></head>
+<body><div id="game"><canvas id="c"></canvas>
+<div id="hud"><div class="hudtop"><div class="hudbox"><div class="hudtitle" id="levelname">SECTOR 01</div><div id="objective">Recover the Reality Core</div></div><div class="hudbox" id="stats">CORE 0/1<br>SHARDS 0/3<br>TIME 00:00<br>RETRIES 0</div></div>
+<button id="pauseBtn" class="secondary">Ⅱ</button><div id="hint">WASD MOVE · SPACE JUMP · Q GRAVITY · E TIME · R FOLD · F PHASE</div>
+<div id="abilitybar"><div class="ability"><b>Q · GRAVITY</b>SHIFT<em><i id="gbar"></i></em></div><div class="ability"><b>E · TIME</b>FREEZE<em><i id="tbar"></i></em></div><div class="ability"><b>R · REALITY</b>FOLD<em><i id="rbar"></i></em></div><div class="ability"><b>F · PHASE</b>JUMP<em><i id="fbar"></i></em></div></div></div>
+<div id="mobile"><div class="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="jump"><button data-key=" ">JUMP</button></div></div>
+<div id="toast"></div><div id="overlay"><div class="panel" id="panel"></div></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d'),overlay=document.getElementById('overlay'),panel=document.getElementById('panel'),hud=document.getElementById('hud');
+let W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2);function resize(){W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+const names=['THE BROKEN BEGINNING','UPSIDE DOWN','THE FROZEN MOMENT','FRACTURED DIMENSIONS','THE LAST REALITY'];
+const desc=['The simulation is failing. Find the first Core and learn to move through the fracture.','Gravity is a suggestion. Shift it to cross impossible architecture.','A moving world can be stopped. Freeze the hazards and move through the gap.','Fold the broken plane, then phase through the linked gates.','Every rule must bend. Restore the Reality Engine.'];
+const save=JSON.parse(localStorage.getItem('rg_save')||'{}');let unlocked=Math.max(1,save.unlocked||1),best=save.best||{},shardSave=save.shards||{};
+const keys={},particles=[];let state='menu',level=0,player,world,camera=0,clock=0,elapsed=0,deaths=0,energy=100,stars=0,shake=0,toastTimer=0,freeze=0,folded=false,grav=1,checkpoint=0,levelShards=[],collected=[],secret=false,runStart=0,finishStats=null;
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function say(s){let t=document.getElementById('toast');t.textContent=s;t.style.opacity=1;toastTimer=1.8}
+function saveData(){localStorage.setItem('rg_save',JSON.stringify({unlocked,best,shards:shardSave}))}
+function menu(){state='menu';hud.style.display='none';overlay.style.display='flex';panel.innerHTML=`<div class="kicker">A N O M A L Y   P R O T O C O L  /  2099</div><h1>REALITY<br><span>GLITCH</span></h1><div class="kicker">BEYOND THE RULES</div><p>Reality is broken. Rewrite the rules.<br>Become Nova, the last reality engineer, and recover five Reality Cores before the simulation collapses.</p><div class="actions"><button id="start">INITIALIZE SEQUENCE ↗</button><button class="secondary" id="levels">SELECT SECTOR</button></div><p style="font-size:13px;margin-top:28px">WASD MOVE · SPACE JUMP · Q GRAVITY · E TIME FREEZE · R REALITY FOLD · F PHASE JUMP<br>Desktop + touch controls · Progress saved locally</p>`;document.getElementById('start').onclick=()=>startLevel(Math.min(unlocked-1,0));document.getElementById('levels').onclick=levelSelect}
+function levelSelect(){panel.innerHTML=`<div class="kicker">SIMULATION MAP / 05 SECTORS</div><h2>Choose your reality</h2><p>Each sector contains one Reality Core and three hidden shards.</p><div class="grid">${names.map((n,i)=>`<button class="level" data-level="${i}" ${i+1>unlocked?'disabled':''}>0${i+1} · ${n}<small>${i+1>unlocked?'LOCKED':'AVAILABLE'} ${best[i]?' · BEST '+best[i]+'s':''}</small></button>`).join('')}</div><button class="secondary" id="back">← BACK</button>`;panel.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>startLevel(+b.dataset.level));document.getElementById('back').onclick=menu}
+function pause(){if(state!=='play')return;state='pause';overlay.style.display='flex';panel.innerHTML=`<div class="kicker">SYSTEM INTERRUPT</div><h2>Simulation paused</h2><p>Nova's signal is stable. The fracture is waiting.</p><div class="actions"><button id="resume">RESUME</button><button class="secondary" id="restart">RESTART SECTOR</button><button class="secondary" id="quit">EXIT TO MENU</button></div>`;document.getElementById('resume').onclick=()=>{state='play';overlay.style.display='none';last=performance.now()};document.getElementById('restart').onclick=()=>startLevel(level);document.getElementById('quit').onclick=menu}
+function startLevel(n){level=n;state='play';overlay.style.display='none';hud.style.display='block';clock=0;elapsed=0;deaths=0;energy=100;grav=1;freeze=0;folded=false;secret=false;collected=[];checkpoint=0;camera=0;runStart=performance.now();world=makeWorld(n);player={x:70,y:world.floor-38,vx:0,vy:0,w:24,h:38,on:false,phase:0,invul:0};levelShards=world.shards;document.getElementById('levelname').textContent=`SECTOR 0${n+1} / ${names[n]}`;document.getElementById('objective').textContent=desc[n];say('REALITY LINK ESTABLISHED');last=performance.now()}
+function makeWorld(n){let base={width:2300,floor:470,platforms:[],hazards:[],shards:[{x:390,y:355},{x:850,y:300},{x:1480,y:365}],gates:[{x:680,y:410}],core:{x:2110,y:390},checkpoint:{x:1120,y:430},secretOrb:{x:1760,y:315},moving:[]};
+const add=(x,y,w,h,kind='solid')=>base.platforms.push({x,y,w,h,kind,active:true});
+add(0,470,370,80);add(450,410,190,22);add(720,350,170,22);add(980,420,230,22);add(1300,370,180,22);add(1580,430,200,22);add(1880,470,420,80);
+if(n>=1){base.floor=470;add(600,260,120,18,'wall');add(920,180,130,18,'wall');add(1220,260,150,18,'wall');base.gravityZones=[{x:530,y:220,w:720,h:260}];base.shards=[{x:570,y:210},{x:1000,y:130},{x:1430,y:315}];}
+if(n>=2){base.moving=[{x:780,y:330,w:110,h:18,axis:'y',origin:330,amp:105,speed:1.5},{x:1430,y:340,w:100,h:18,axis:'x',origin:1430,amp:90,speed:1.9}];base.hazards=[{x:1130,y:400,w:44,h:70}];}
+if(n>=3){base.foldPlatforms=[{x:900,y:300,w:170,h:18,altY:180},{x:1430,y:260,w:160,h:18,altY:390}];base.gates=[{x:600,y:380},{x:1520,y:350}];base.shards=[{x:610,y:310},{x:990,y:130},{x:1580,y:320}];}
+if(n>=4){base.moving.push({x:1120,y:280,w:130,h:18,axis:'y',origin:280,amp:120,speed:2.3});base.hazards.push({x:1690,y:400,w:50,h:70},{x:740,y:400,w:50,h:70});base.shards=[{x:540,y:330},{x:1350,y:220},{x:1780,y:370}];base.gates=[{x:580,y:370},{x:1510,y:340},{x:1840,y:410}];}
+return base}
+function solids(){return world.platforms.concat(world.moving||[]).filter(p=>p.active!==false).concat((world.foldPlatforms||[]).map(p=>({x:p.x,y:folded?p.altY:p.y,w:p.w,h:p.h,active:true})));}
+function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function respawn(){deaths++;player.x=checkpoint?world.checkpoint.x:70;player.y=checkpoint?world.checkpoint.y-38:world.floor-38;player.vx=player.vy=0;player.invul=1.2;energy=Math.max(35,energy-12);say('SIGNAL RESTORED · CHECKPOINT');}
+function ability(k){if(state!=='play')return;if(k==='q'&&energy>=12){grav*=-1;energy-=12;player.vy=0;player.on=false;player.y+=grav===-1?-80:80;say(grav===1?'GRAVITY: DOWN':'GRAVITY: INVERTED');burst(player.x,player.y,'#65f5ff',20)}
+if(k==='e'&&energy>=18){freeze=3.2;energy-=18;say('TIME ANCHOR · 3.2s');burst(player.x,player.y,'#b18aff',24)}
+if(k==='r'&&level>=3&&energy>=16){folded=!folded;energy-=16;say(folded?'REALITY FOLDED':'REALITY RESTORED');burst(player.x,player.y,'#ff55cb',24)}
+if(k==='f'&&level>=3&&energy>=22){let gate=world.gates.find(g=>Math.abs(g.x-player.x)>60);if(gate){player.x=gate.x+24;player.y=gate.y-44;player.vx=player.vy=0;energy-=22;player.invul=.45;say('PHASE TRANSIT COMPLETE');burst(player.x,player.y,'#65f5ff',30)}else say('NO LINKED GATE IN RANGE')}
+}
+function burst(x,y,color,count){for(let i=0;i<count;i++)particles.push({x,y,vx:rand(-170,170),vy:rand(-180,100),life:rand(.35,.9),max:.9,color,size:rand(1,4)})}
+function update(dt){clock+=dt;elapsed+=dt;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)document.getElementById('toast').style.opacity=0}
+if(freeze>0)freeze=Math.max(0,freeze-dt);if(player.invul>0)player.invul-=dt;energy=clamp(energy+dt*4.5,0,100);
+let left=keys.a||keys.arrowleft,right=keys.d||keys.arrowright,up=keys.w||keys.arrowup;let ax=(right?1:0)-(left?1:0);player.vx+=(ax*1050-player.vx*5.5)*dt;player.vx=clamp(player.vx,-260,260);
+if((keys[' ']||keys.w||keys.arrowup)&&player.on){player.vy=-grav*440;player.on=false}
+if(!freeze){for(let p of world.moving||[]){p.t=(p.t||0)+dt*p.speed;p.x=p.axis==='x'?p.origin+Math.sin(p.t)*p.amp:p.x;p.y=p.axis==='y'?p.origin+Math.sin(p.t)*p.amp:p.y}}
+player.vy+=grav*1000*dt;player.x+=player.vx*dt;player.y+=player.vy*dt;player.on=false;
+for(let p of solids()){if(hit(player,p)){let prevY=player.y-player.vy*dt;if(grav===1&&prevY+player.h<=p.y+12&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.on=true}else if(grav===-1&&prevY>=p.y+p.h-12&&player.vy<=0){player.y=p.y+p.h;player.vy=0;player.on=true}else if(player.x+player.w/2<p.x+p.w/2)player.x=p.x-player.w;else player.x=p.x+p.w;}}
+player.x=clamp(player.x,0,world.width-player.w);if(player.y>H+300||player.y<-250)respawn();
+if(player.y+player.h>=world.floor&&grav===1){player.y=world.floor-player.h;player.vy=0;player.on=true}
+for(let h of world.hazards)if(hit(player,h)&&player.invul<=0)respawn();
+for(let i=0;i<levelShards.length;i++){let s=levelShards[i];if(!collected.includes(i)&&Math.hypot(player.x+12-s.x,player.y+18-s.y)<29){collected.push(i);burst(s.x,s.y,'#ff55ca',16);say('REALITY SHARD RECOVERED');}}
+if(Math.abs(player.x-world.checkpoint.x)<45&&!checkpoint){checkpoint=1;say('CHECKPOINT SYNCHRONIZED')}
+if(world.secretOrb&&!secret&&Math.hypot(player.x+12-world.secretOrb.x,player.y+18-world.secretOrb.y)<28){secret=true;burst(world.secretOrb.x,world.secretOrb.y,'#ffe77a',35);say('ANOMALY FOUND · SECRET CHALLENGE CLEARED')}
+if(Math.abs(player.x-world.core.x)<38&&Math.abs(player.y+18-world.core.y)<65)complete();
+camera+=(clamp(player.x-W*.36,0,world.width-W)-camera)*Math.min(1,dt*4);
+for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=130*dt;p.life-=dt}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<=0)particles.splice(i,1);
+document.getElementById('stats').innerHTML=`CORE 0/1<br>SHARDS ${collected.length}/3<br>TIME ${fmt(elapsed)}<br>RETRIES ${deaths}`;
+document.getElementById('gbar').style.width=energy+'%';document.getElementById('tbar').style.width=(freeze/3.2*100)+'%';document.getElementById('rbar').style.width=(level>=3?energy:0)+'%';document.getElementById('fbar').style.width=(level>=3?energy:0)+'%';
+}
+function fmt(t){let m=Math.floor(t/60),s=Math.floor(t%60);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function complete(){if(state!=='play')return;state='complete';let count=collected.length;stars=count===3&&deaths===0?3:count>=2?2:1;let old=best[level];if(!old||elapsed<old)best[level]=Math.round(elapsed);shardSave[level]=Math.max(shardSave[level]||0,count);unlocked=Math.max(unlocked,Math.min(5,level+2));saveData();overlay.style.display='flex';hud.style.display='none';panel.innerHTML=`<div class="kicker">CORE ${level+1} / SYNCHRONIZED</div><h1>REALITY<br><span>STABILIZED</span></h1><h2 style="color:#ffdc7a">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</h2><p>${count===3?'All shards recovered. The timeline remembers your precision.':'The Core is yours. There are still fragments hidden in this sector.'}<br>Time ${fmt(elapsed)} · Retries ${deaths} · Shards ${count}/3 ${secret?'· Secret anomaly found':''}</p><div class="actions"><button id="next">${level===4?'VIEW ENDING':'NEXT SECTOR →'}</button><button class="secondary" id="replay">REPLAY SECTOR</button><button class="secondary" id="menu">MAIN MENU</button></div>`;document.getElementById('next').onclick=()=>level===4?victory():startLevel(level+1);document.getElementById('replay').onclick=()=>startLevel(level);document.getElementById('menu').onclick=menu}
+function victory(){state='victory';panel.innerHTML=`<div class="kicker">REALITY ENGINE · ONLINE</div><h1>BEYOND<br><span>THE RULES</span></h1><p>The five Cores resonate. Nova rewrites the broken laws, and the simulation blooms into a new reality.</p><h2>${Object.values(shardSave).reduce((a,b)=>a+b,0)>=12?'TRUE ENDING · THE ARCHITECT':'ENDING · A SECOND CHANCE'}</h2><p>${Object.values(shardSave).reduce((a,b)=>a+b,0)>=12?'You recovered enough fragments to preserve the memories of the old universe.':'Some memories are lost in the reset. Return for the hidden shards and unlock the true ending.'}</p><div class="actions"><button id="again">PLAY AGAIN</button><button class="secondary" id="menu">MAIN MENU</button></div>`;document.getElementById('again').onclick=()=>startLevel(0);document.getElementById('menu').onclick=menu;burst(W/2,H/2,'#5af6ff',100)}
+function draw(){ctx.clearRect(0,0,W,H);let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#08132d');g.addColorStop(.6,'#080c20');g.addColorStop(1,'#02040b');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+for(let i=0;i<90;i++){let x=((i*173+clock*(i%3+1)*5)%(W+40)),y=(i*97%H);ctx.fillStyle=`rgba(116,218,255,${.15+.3*Math.sin(clock+i)})`;ctx.fillRect(x,y,1.5,1.5)}
+ctx.save();ctx.translate(-camera,0);
+for(let x=-200;x<world?.width+300;x+=160){ctx.strokeStyle='#4c74a522';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+130,H);ctx.stroke()}
+if(world){ // distant floating monoliths
+for(let i=0;i<13;i++){let x=i*210+80,y=100+Math.sin(clock*.4+i)*35;ctx.fillStyle='#16264a';ctx.strokeStyle='#5af6ff22';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+55,y-28);ctx.lineTo(x+100,y+8);ctx.lineTo(x+55,y+58);ctx.closePath();ctx.fill();ctx.stroke()}
+for(let p of solids())drawPlatform(p);
+for(let h of world.hazards){ctx.fillStyle='#4b143d';ctx.shadowColor='#ff3cae';ctx.shadowBlur=18;ctx.fillRect(h.x,h.y,h.w,h.h);ctx.shadowBlur=0;for(let y=h.y+6;y<h.y+h.h;y+=13){ctx.strokeStyle='#ff66c5';ctx.beginPath();ctx.moveTo(h.x,y);ctx.lineTo(h.x+h.w,y-7);ctx.stroke()}}
+for(let gate of world.gates){ctx.save();ctx.translate(gate.x,gate.y);ctx.strokeStyle='#5af6ff';ctx.shadowColor='#5af6ff';ctx.shadowBlur=18;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(0,0,17,42,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#b78bff';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(0,0,9,31,0,0,Math.PI*2);ctx.stroke();ctx.restore();ctx.shadowBlur=0}
+for(let i=0;i<levelShards.length;i++){let s=levelShards[i];if(collected.includes(i))continue;let pulse=1+Math.sin(clock*4+i)*.13;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(clock*.8);ctx.scale(pulse,pulse);ctx.shadowColor='#ff55ca';ctx.shadowBlur=22;ctx.fillStyle='#ff74d0';ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(9,0);ctx.lineTo(0,12);ctx.lineTo(-9,0);ctx.closePath();ctx.fill();ctx.restore()}
+if(world.secretOrb&&!secret){ctx.save();ctx.translate(world.secretOrb.x,world.secretOrb.y);ctx.rotate(-clock);ctx.shadowColor='#ffe77a';ctx.shadowBlur=22;ctx.strokeStyle='#ffe77a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,13+Math.sin(clock*5)*2,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff1a6';ctx.fillRect(-3,-3,6,6);ctx.restore()}
+let c=world.core;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(clock*.4);ctx.shadowColor='#ffe77a';ctx.shadowBlur=28;ctx.fillStyle='#ffe77a';ctx.beginPath();ctx.moveTo(0,-23);ctx.lineTo(16,0);ctx.lineTo(0,23);ctx.lineTo(-16,0);ctx.closePath();ctx.fill();ctx.restore();
+ctx.fillStyle='#5af6ff';ctx.globalAlpha=.2;ctx.fillRect(world.checkpoint.x-3,world.floor-70,6,70);ctx.globalAlpha=1;
+if(player){ctx.save();ctx.translate(player.x+12,player.y+19);if(player.invul>0&&Math.floor(clock*18)%2)ctx.globalAlpha=.3;ctx.shadowColor='#5af6ff';ctx.shadowBlur=18;ctx.fillStyle='#d5fbff';ctx.fillRect(-8,-15,16,27);ctx.fillStyle='#5af6ff';ctx.fillRect(-7,-23,14,10);ctx.fillStyle='#ff55bd';ctx.fillRect(-4,-20,8,2);ctx.fillStyle='#8299c9';ctx.fillRect(-10,10,7,9);ctx.fillRect(3,10,7,9);ctx.fillStyle='#9a7cff';ctx.fillRect(-13,-7,4,14);ctx.restore()}
+for(let p of particles){ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=10;ctx.fillRect(p.x,p.y,p.size,p.size)}ctx.globalAlpha=1;ctx.shadowBlur=0;
+}
+ctx.restore();
+if(state==='menu'||state==='pause'){ctx.fillStyle='#5af6ff';ctx.font='11px Orbitron';ctx.fillText('R.E. // SYSTEM DIAGNOSTIC',24,H-28)}
+}
+function drawPlatform(p){let col=p.kind==='wall'?'#9b6cff':'#17375b';ctx.fillStyle=col;ctx.shadowColor=p.kind==='wall'?'#a77aff':'#28dfff';ctx.shadowBlur=15;ctx.fillRect(p.x,p.y,p.w,p.h);ctx.shadowBlur=0;ctx.fillStyle=p.kind==='wall'?'#d1aaff':'#5af6ff';ctx.fillRect(p.x,p.y,p.w,3);ctx.fillStyle='#061225';ctx.fillRect(p.x+5,p.y+p.h,p.w-10,7);ctx.strokeStyle='#6af5ff55';ctx.strokeRect(p.x,p.y,p.w,p.h)}
+let last=performance.now();function loop(now){let dt=Math.min(.033,(now-last)/1000);last=now;if(state==='play')update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();keys[k]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(k==='escape')pause();if(!e.repeat&&['q','e','r','f'].includes(k))ability(k)});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+document.getElementById('pauseBtn').onclick=pause;
+menu();
+})();
+</script></div></body></html>
